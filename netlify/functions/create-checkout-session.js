@@ -3,6 +3,7 @@
 // Netlify — never put it directly in this file or in the website's HTML).
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const SHIPPING = require('../../shipping.js');
+const CATALOG = require('../../catalog.js');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -19,24 +20,28 @@ exports.handler = async (event) => {
       };
     }
 
-    // Build Stripe line items from whatever the cart sent over.
-    // Prices are taken from our own server-side trust boundary here —
-    // for extra safety later, you could instead look prices up from a
-    // fixed list on the server instead of trusting the browser's price.
-    const line_items = items.map((item) => {
-      const name = String(item.name || 'Item').slice(0, 200);
-      const price = Number(item.price);
-      const quantity = Math.max(1, Math.min(99, parseInt(item.quantity, 10) || 1));
+    // The browser only says which items and how many. Names and prices come
+    // from catalog.js here on the server, so nobody can pay less by editing
+    // what their browser sends.
+    const unknown = items.some(
+      (item) => !item || !Object.prototype.hasOwnProperty.call(CATALOG.products, String(item.id))
+    );
+    if (unknown) {
+      return {
+        statusCode: 400,
+        body: JSON.stringify({ error: 'An item in your cart is no longer on the menu. Please refresh the page.' })
+      };
+    }
 
-      if (!price || price <= 0) {
-        throw new Error(`Invalid price for item: ${name}`);
-      }
+    const line_items = items.map((item) => {
+      const product = CATALOG.products[String(item.id)];
+      const quantity = Math.max(1, Math.min(99, parseInt(item.quantity, 10) || 1));
 
       return {
         price_data: {
           currency: 'usd',
-          product_data: { name },
-          unit_amount: Math.round(price * 100) // Stripe wants cents
+          product_data: { name: product.name },
+          unit_amount: Math.round(product.price * 100) // Stripe wants cents
         },
         quantity
       };
@@ -46,7 +51,7 @@ exports.handler = async (event) => {
     // from the browser.
     const shipping = SHIPPING.quote(
       String(zip || ''),
-      items.map((item, i) => ({ id: String(item.id || ''), quantity: line_items[i].quantity }))
+      items.map((item, i) => ({ id: String(item.id), quantity: line_items[i].quantity }))
     );
     if (!shipping) {
       return {

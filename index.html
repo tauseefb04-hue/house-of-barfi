@@ -628,6 +628,36 @@
     margin-bottom: 16px;
   }
 
+  .zip-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .zip-row input {
+    width: 120px;
+    padding: 10px 12px;
+    font-size: 18px;
+    font-family: 'Mukta', sans-serif;
+    color: var(--ink);
+    background: var(--white);
+    border: 2px solid var(--maroon);
+    border-radius: 6px;
+  }
+
+  .zip-error {
+    color: #A3201D;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .zip-error:empty { display: none; }
+
   .checkout-btn {
     width: 100%;
     background: var(--maroon);
@@ -1325,6 +1355,19 @@
       <span>Subtotal</span>
       <span id="subtotalAmount">$0</span>
     </div>
+    <div class="zip-row">
+      <label for="zipInput">Delivery ZIP code</label>
+      <input type="text" id="zipInput" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="ZIP" aria-describedby="zipError">
+    </div>
+    <p class="zip-error" id="zipError" role="alert"></p>
+    <div class="subtotal-row">
+      <span>Shipping</span>
+      <span id="shippingAmount" aria-live="polite">Enter ZIP</span>
+    </div>
+    <div class="subtotal-row" id="totalRow" style="display:none;">
+      <span>Total</span>
+      <span id="totalAmount"></span>
+    </div>
     <button class="checkout-btn" id="checkoutBtn">Continue to checkout</button>
     <p class="checkout-note">Secure checkout via Stripe.</p>
   </div>
@@ -1339,6 +1382,7 @@
   </div>
 </div>
 
+<script src="/shipping.js"></script>
 <script>
   const products = {
     classic: { name: 'Classic barfi box', price: 18, color: '#E8C9A8' },
@@ -1423,6 +1467,32 @@
     return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  const zipInput = document.getElementById('zipInput');
+  const zipError = document.getElementById('zipError');
+
+  function shippingQuote() {
+    const items = Object.keys(cart)
+      .filter(id => cart[id] > 0)
+      .map(id => ({ id, quantity: Math.min(99, cart[id]) }));
+    return HOB_SHIPPING.quote(zipInput.value, items);
+  }
+
+  function renderShipping(subtotal) {
+    const quote = shippingQuote();
+    document.getElementById('shippingAmount').textContent = quote ? formatUSD(quote.cents / 100) : 'Enter ZIP';
+    document.getElementById('totalRow').style.display = quote ? 'flex' : 'none';
+    if (quote) document.getElementById('totalAmount').textContent = formatUSD(subtotal + quote.cents / 100);
+  }
+
+  zipInput.addEventListener('input', () => {
+    zipInput.value = zipInput.value.replace(/\D/g, '').slice(0, 5);
+    const complete = zipInput.value.length === 5;
+    zipError.textContent = complete && !HOB_SHIPPING.zoneForZip(zipInput.value)
+      ? "We don't recognize that ZIP code. Please check it."
+      : '';
+    renderCart();
+  });
+
   function renderCart() {
     const body = document.getElementById('drawerBody');
     const foot = document.getElementById('drawerFoot');
@@ -1442,6 +1512,7 @@
 
     foot.style.display = 'block';
     document.getElementById('subtotalAmount').textContent = formatUSD(subtotal);
+    renderShipping(subtotal);
 
     body.innerHTML = '';
     ids.forEach(id => {
@@ -1495,12 +1566,19 @@
     const ids = Object.keys(cart).filter(id => cart[id] > 0);
     if (ids.length === 0) return;
 
+    if (!HOB_SHIPPING.zoneForZip(zipInput.value)) {
+      zipError.textContent = 'Please enter your 5-digit delivery ZIP code to see shipping.';
+      zipInput.focus();
+      return;
+    }
+
     const checkoutBtn = document.getElementById('checkoutBtn');
     const originalText = checkoutBtn.textContent;
     checkoutBtn.disabled = true;
     checkoutBtn.textContent = 'Redirecting to checkout…';
 
     const items = ids.map(id => ({
+      id,
       name: products[id].name,
       price: products[id].price,
       quantity: cart[id]
@@ -1510,7 +1588,7 @@
       const res = await fetch('/.netlify/functions/create-checkout-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items })
+        body: JSON.stringify({ items, zip: zipInput.value })
       });
 
       if (!res.ok) throw new Error('Checkout session failed');

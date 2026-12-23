@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eid Mithai Boxes, Shipped Across the USA — House of Barfi</title>
+<meta name="description" content="Barfi and mixed mithai boxes for Eid al-Fitr 2027, shipped from Queens, New York to anywhere in the USA. Join the list and we'll email you when Eid orders open.">
+<link rel="canonical" href="https://houseofbarfi.com/eid-mithai.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="House of Barfi">
+<meta property="og:title" content="Eid mithai boxes, shipped across the USA">
+<meta property="og:description" content="Join the list and we'll email you when Eid orders open.">
+<meta property="og:url" content="https://houseofbarfi.com/eid-mithai.html">
+<meta property="og:image" content="https://houseofbarfi.com/images/marketing/eid-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #FFFFFF; --tint: #FFF6E8; --maroon: #4A0F22; --maroon-2: #330816;
+    --orange: #F5A02B; --ink: #2B1B16; --ink-soft: #5A4740;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--white); color: var(--ink); font-family: 'Mukta', sans-serif; font-size: 19px; line-height: 1.6; }
+  h1, h2, h3 { font-family: 'Rozha One', serif; font-weight: 400; color: var(--maroon); line-height: 1.15; margin: 0; text-wrap: balance; }
+  a { color: var(--maroon); text-decoration-color: var(--orange); }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { border-bottom: 2px solid var(--orange); padding: 18px 0; }
+  .logo { font-family: 'Rozha One', serif; font-size: 26px; color: var(--maroon); text-decoration: none; }
+  .logo span { color: #B4660A; }
+  .top { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding-top: 48px; padding-bottom: 64px; }
+  .top h1 { font-size: clamp(36px, 5vw, 54px); margin-bottom: 18px; }
+  .top img { border-radius: 14px; width: 100%; }
+  .lede { margin: 0 0 24px; color: var(--ink-soft); font-size: 20px; }
+  form, .done { background: var(--white); border: 2px solid var(--orange); border-radius: 12px; padding: 24px; }
+  label { display: block; font-weight: 600; margin-bottom: 16px; }
+  input[type=email], input[type=text] {
+    display: block; width: 100%; margin-top: 6px; padding: 14px; font: inherit; font-size: 20px;
+    color: var(--ink); background: #fff; border: 2px solid var(--maroon); border-radius: 8px;
+  }
+  button {
+    width: 100%; padding: 16px; font: inherit; font-size: 21px; font-weight: 700; cursor: pointer;
+    color: var(--white); background: var(--maroon); border: 0; border-radius: 8px;
+  }
+  button:hover { background: var(--maroon-2); }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+  .small { font-size: 16px; color: var(--ink-soft); margin: 14px 0 0; }
+  .hp { position: absolute; left: -9999px; }
+  .error { color: #A3201D; font-weight: 600; margin: 14px 0 0; }
+  .more { background: var(--tint); padding: 56px 0; }
+  .more h2 { font-size: 34px; margin-bottom: 28px; }
+  .qa { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 48px; }
+  .qa h3 { font-size: 23px; margin-bottom: 6px; }
+  .qa p { margin: 0; color: var(--ink-soft); }
+  footer { background: var(--maroon-2); color: var(--white); text-align: center; padding: 32px 24px; font-size: 17px; }
+  footer a { color: var(--orange); }
+  @media (max-width: 820px) {
+    .top { grid-template-columns: 1fr; gap: 28px; padding-top: 28px; padding-bottom: 44px; }
+    .qa { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header><div class="wrap"><a href="/" class="logo">House of <span>Barfi</span></a></div></header>
+
+<main>
+  <div class="wrap top">
+    <div>
+      <h1>Send mithai home for Eid</h1>
+      <p class="lede">Boxes of barfi and mixed mithai, shipped from Queens, New York to family and friends anywhere in the USA. Leave your email and we'll write to you when Eid orders open.</p>
+
+      <form name="waitlist" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="waitlist">
+        <input type="hidden" name="form-name" value="waitlist">
+        <input type="hidden" name="source" id="source" value="direct">
+        <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <label>Your email
+          <input type="email" name="email" autocomplete="email" required>
+        </label>
+        <label>Delivery ZIP code (optional)
+          <input type="text" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" title="5-digit ZIP code">
+        </label>
+        <button type="submit">Tell me when Eid orders open</button>
+        <p class="error" id="error" role="alert" hidden></p>
+        <p class="small">We'll only email you about House of Barfi orders. Reply "stop" any time and we'll take you off the list.</p>
+      </form>
+
+      <div class="done" id="done" role="status" hidden>
+        <h2>You're on the list</h2>
+        <p>We'll email you when Eid orders open. Thank you!</p>
+      </div>
+    </div>
+    <img src="/images/marketing/mithai-mix-box.jpg" width="605" height="640" alt="An open box of sixteen assorted mithai: barfi, kalakand, laddoo and halwa">
+  </div>
+
+  <section class="more">
+    <div class="wrap">
+      <h2>Good to know</h2>
+      <div class="qa">
+        <div><h3>When is Eid al-Fitr 2027?</h3><p>It is expected on Tuesday, March 9 or Wednesday, March 10, depending on the moon.</p></div>
+        <div><h3>Can I send a box to someone else?</h3><p>Yes. Enter their address at checkout and the box goes straight to them.</p></div>
+        <div><h3>What does shipping cost?</h3><p>It depends on the ZIP code and the weight of the box. You see the price before you pay.</p></div>
+        <div><h3>Need boxes for a masjid, office or wedding?</h3><p>Email <a href="mailto:hello@houseofbarfi.com?subject=Large%20mithai%20order">hello@houseofbarfi.com</a> or call <a href="tel:+19294611044">(929) 461-1044</a>.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a href="/">House of Barfi</a> · <a href="/shipping-returns.html">Shipping &amp; Returns</a> · <a href="/privacy-policy.html">Privacy Policy</a>
+</footer>
+
+<script>
+  // Links shared as /eid-mithai.html?from=whatsapp record where a signup came from.
+  const from = new URLSearchParams(location.search).get('from');
+  if (from) document.getElementById('source').value = from.slice(0, 40);
+
+  const form = document.getElementById('waitlist');
+  const error = document.getElementById('error');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    error.hidden = true;
+    const button = form.querySelector('button');
+    button.disabled = true;
+    try {
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(form)).toString()
+      });
+      if (!response.ok) throw new Error(response.status);
+      form.hidden = true;
+      document.getElementById('done').hidden = false;
+    } catch (err) {
+      error.textContent = "That didn't go through. Please email hello@houseofbarfi.com and we'll add you.";
+      error.hidden = false;
+    }
+    button.disabled = false;
+  });
+</script>
+</body>
+</html>

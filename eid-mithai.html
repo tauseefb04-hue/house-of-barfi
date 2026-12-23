@@ -74,8 +74,7 @@
       <h1>Send mithai home for Eid</h1>
       <p class="lede">Boxes of barfi and mixed mithai, shipped from Queens, New York to family and friends anywhere in the USA. Leave your email and we'll write to you when Eid orders open.</p>
 
-      <form name="waitlist" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="waitlist">
-        <input type="hidden" name="form-name" value="waitlist">
+      <form name="waitlist" method="POST" action="/.netlify/functions/waitlist" id="waitlist">
         <input type="hidden" name="source" id="source" value="direct">
         <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <label>Your email
@@ -127,7 +126,7 @@
     const button = form.querySelector('button');
     button.disabled = true;
     try {
-      const response = await fetch('/', {
+      const response = await fetch(form.action, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(new FormData(form)).toString()

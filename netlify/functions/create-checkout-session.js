@@ -5,6 +5,21 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const SHIPPING = require('../../shipping.js');
 const CATALOG = require('../../catalog.js');
 
+// "Build your own box" orders carry the shopper's flavors, so they show on the
+// Stripe order. Returns '' for a normal item, null if the picks aren't valid.
+function describePicks(item) {
+  if (item.picks === undefined || item.picks === null) return '';
+  const { productId, slots, flavors } = CATALOG.builder;
+  const { picks } = item;
+  if (item.id !== productId || !Array.isArray(picks) || picks.length !== slots) return null;
+  if (!picks.every((pick) => flavors.some((flavor) => flavor.id === pick))) return null;
+  return flavors
+    .map((flavor) => ({ name: flavor.name, count: picks.filter((pick) => pick === flavor.id).length }))
+    .filter(({ count }) => count > 0)
+    .map(({ name, count }) => `${name} x${count}`)
+    .join(', ');
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
@@ -33,14 +48,22 @@ exports.handler = async (event) => {
       };
     }
 
+    if (items.some((item) => describePicks(item) === null)) {
+      return {
+        statusCode: 400,
+        body: JSON.stringify({ error: `A build-your-own box needs exactly ${CATALOG.builder.slots} pieces.` })
+      };
+    }
+
     const line_items = items.map((item) => {
+      const picks = describePicks(item);
       const product = CATALOG.products[String(item.id)];
       const quantity = Math.max(1, Math.min(99, parseInt(item.quantity, 10) || 1));
 
       return {
         price_data: {
           currency: 'usd',
-          product_data: { name: product.name },
+          product_data: picks ? { name: `${product.name} (your picks)`, description: picks } : { name: product.name },
           unit_amount: Math.round(product.price * 100) // Stripe wants cents
         },
         quantity
